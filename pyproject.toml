@@ -1,0 +1,8 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["network: vraagt PDOK via internet"]
+addopts = "-m 'not network'"
+
+[tool.black]
+line-length = 88
