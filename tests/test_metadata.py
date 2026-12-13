@@ -35,7 +35,7 @@ def test_metadata_complete():
     meta = _meta()
     for key in REQUIRED:
         assert meta.get(key), key
-    assert meta["version"] == "0.2.0"
+    assert meta["version"] == "0.2.1"
     assert meta["qgisMinimumVersion"] == "3.34"
     assert meta["qgisMaximumVersion"] == "4.99"
     assert meta["author"] == "UrbanVue"
@@ -64,7 +64,8 @@ def test_tags():
 
 def test_changelog_names_versions():
     changelog = _meta()["changelog"]
-    assert changelog.strip().startswith("0.2.0")
+    assert changelog.strip().startswith("0.2.1")
+    assert "0.2.0" in changelog
     assert "0.1.0" in changelog
 
 

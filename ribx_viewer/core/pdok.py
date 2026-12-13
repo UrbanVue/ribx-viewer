@@ -227,8 +227,34 @@ def pipe_between(
     return None
 
 
+def _datasets(candidates: dict[str, list[PdokPlace]]) -> set[str]:
+    """De datasets (gemeenten) in de antwoorden van PDOK, in kleine letters."""
+    return {p.dataset.lower() for places in candidates.values() for p in places}
+
+
+def _city(insp: Inspection, datasets: set[str]) -> tuple[str | None, str | None]:
+    """De gemeente voor de keuze, en een melding als AAM geen gemeente in PDOK is.
+
+    AAM bevat soms de opdrachtgever in plaats van de gemeente. Komt AAM niet voor als
+    dataset in de antwoorden, dan telt de plaats (AAN), maar alleen als die er wel in
+    voorkomt. Anders blijft AAM staan en valt er niets te kiezen: zonder gemeente kan
+    een put met dezelfde naam in een andere gemeente winnen.
+    """
+    city = municipality(insp)
+    if city is None or not datasets or city.lower() in datasets:
+        return city, None
+    note = f"AAM '{insp.authority}' komt in PDOK niet voor als gemeente; "
+    place = (insp.header.get("AAN") or "").strip()
+    if place and place.lower() in datasets:
+        return place, note + f"gezocht in {place} (AAN)"
+    return city, note + "geen putten gekozen"
+
+
 def _locate_one(
-    insp: Inspection, candidates: dict[str, list[PdokPlace]], fetch: Fetch | None
+    insp: Inspection,
+    candidates: dict[str, list[PdokPlace]],
+    fetch: Fetch | None,
+    city: str | None,
 ) -> Line | None:
     """De lijn van één inspectie; zonder fetch alleen een rechte lijn."""
     if not insp.node1 or not insp.node2:
@@ -240,7 +266,7 @@ def _locate_one(
         insp.bob2,
         insp.expected_length,
         candidates,
-        municipality(insp),
+        city,
     )
     if len(places) < 2:
         return None
@@ -250,12 +276,15 @@ def _locate_one(
     return line if line_length(line) >= MIN_PIPE_M else None
 
 
-def locate(inspections: list[Inspection], fetch: Fetch) -> dict[int, Line]:
+def locate(
+    inspections: list[Inspection], fetch: Fetch
+) -> tuple[dict[int, Line], list[str]]:
     """Zoek de ligging van leidingen via hun putten (AAD en AAF) in PDOK.
 
     Returns:
         Per inspectienummer de gevonden lijn, van AAD naar AAF; leidingen zonder
-        bruikbare uitkomst ontbreken.
+        bruikbare uitkomst ontbreken. Daarnaast de meldingen over een AAM die in
+        PDOK geen gemeente is (zie `_city`).
 
     Raises:
         PdokError: PDOK gaf geen antwoord (of `PdokCancelled`); `partial` bevat de
@@ -264,18 +293,25 @@ def locate(inspections: list[Inspection], fetch: Fetch) -> dict[int, Line]:
     names = [n for insp in inspections for n in (insp.node1, insp.node2) if n]
     candidates: dict[str, list[PdokPlace]] = {}
     lines: dict[int, Line] = {}
+    notes: list[str] = []
     try:
         for name in dict.fromkeys(names):
             candidates.update(find_manholes([name], fetch))
+        datasets = _datasets(candidates)
         for insp in inspections:
-            line = _locate_one(insp, candidates, fetch)
+            city, note = _city(insp, datasets)
+            if note:
+                notes.append(note)
+            line = _locate_one(insp, candidates, fetch, city)
             if line:
                 lines[insp.number] = line
     except PdokError as exc:
+        datasets = _datasets(candidates)
         for insp in inspections:
             if insp.number not in lines:
-                line = _locate_one(insp, candidates, None)
+                city, _ = _city(insp, datasets)
+                line = _locate_one(insp, candidates, None, city)
                 if line:
                     lines[insp.number] = line
         raise type(exc)(str(exc), partial=lines) from exc
-    return lines
+    return lines, list(dict.fromkeys(notes))

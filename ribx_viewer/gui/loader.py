@@ -146,19 +146,21 @@ def needs_pdok(rf: RibxFile, lines: dict[int, Line | None]) -> list[Inspection]:
 
 def apply_pdok(
     rf: RibxFile, lines: dict[int, Line | None], fetch: Fetch
-) -> tuple[dict[int, Line | None], dict[int, str], str | None]:
+) -> tuple[dict[int, Line | None], dict[int, str], str | None, list[str]]:
     """Vul de ontbrekende ligging aan uit PDOK.
 
     Returns:
-        De lijnen, de herkomst per lijn ("ribx" of "pdok") en, als PDOK niet
-        bereikbaar was of de gebruiker afbrak, de tekst voor de melding. Wat vóór
-        de fout al gevonden was, blijft staan.
+        De lijnen, de herkomst per lijn ("ribx" of "pdok"), als PDOK niet
+        bereikbaar was of de gebruiker afbrak de tekst voor de melding, en de
+        meldingen over een AAM die in PDOK geen gemeente is. Wat vóór de fout al
+        gevonden was, blijft staan.
     """
     new_lines = dict(lines)
     sources = {number: "ribx" for number, line in lines.items() if line}
     note = None
+    municipality_notes: list[str] = []
     try:
-        found = locate(needs_pdok(rf, lines), fetch)
+        found, municipality_notes = locate(needs_pdok(rf, lines), fetch)
     except PdokCancelled as exc:
         found, note = exc.partial, "PDOK-opzoeking afgebroken door de gebruiker"
     except PdokError as exc:
@@ -166,7 +168,7 @@ def apply_pdok(
     for number, line in found.items():
         new_lines[number] = line
         sources[number] = "pdok"
-    return new_lines, sources, note
+    return new_lines, sources, note, municipality_notes
 
 
 def finish(
@@ -176,9 +178,10 @@ def finish(
     files: dict[str, Path],
     pdok_note: str | None,
     out: Path,
+    municipality_notes: list[str] | None = None,
 ) -> LoadResult:
     """Controleer en schrijf het GeoPackage."""
-    findings = run_checks(rf, files, lines, pdok_note)
+    findings = run_checks(rf, files, lines, pdok_note, municipality_notes)
     write_geopackage(rf, lines, sources, files, findings, out)
     return LoadResult(rf, lines, sources, files, findings, out)
 
@@ -356,11 +359,11 @@ class RibxLoader(QObject):
             fetch = cancellable_fetch(
                 fetch, task.isCanceled, task.setProgress, len(names) + len(missing)
             )
-            lines, sources, note = apply_pdok(rf, lines, fetch)
+            lines, sources, note, municipality_notes = apply_pdok(rf, lines, fetch)
         else:
             sources = {number: "ribx" for number, line in lines.items() if line}
-            note = None
-        return finish(rf, lines, sources, files, note, out)
+            note, municipality_notes = None, []
+        return finish(rf, lines, sources, files, note, out, municipality_notes)
 
     def _written(self, exc: BaseException | None, result=None) -> None:
         if exc is not None:

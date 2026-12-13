@@ -390,6 +390,7 @@ def run_checks(
     files: dict[str, Path],
     lines: dict[int, Line | None],
     pdok_note: str | None = None,
+    municipality_notes: list[str] | None = None,
 ) -> list[Finding]:
     """Alle controles, gesorteerd op fout, waarschuwing, melding en dan inspectie.
 
@@ -398,6 +399,7 @@ def run_checks(
         files: Bestanden naast de RibX (zie `build_file_index`).
         lines: Ligging per inspectienummer, None zonder ligging.
         pdok_note: Waarom PDOK niet gebruikt kon worden, als dat zo is.
+        municipality_notes: Meldingen over een AAM die in PDOK geen gemeente is.
     """
     findings = (
         check_files(rf, files)
@@ -410,6 +412,8 @@ def run_checks(
     )
     if pdok_note:
         findings.append(_file_notice("PDOK niet gebruikt", pdok_note))
+    for note in municipality_notes or []:
+        findings.append(_file_notice("Gemeente niet in PDOK", note))
     return sorted(
         findings,
         key=lambda f: (_SEVERITY_ORDER.get(f.severity, 3), f.inspection or 0),

@@ -43,7 +43,7 @@ IMAGES = HERE / "beelden"
 OUT = ROOT / "ribx_viewer" / "handleiding.pdf"
 LOGO = Path.home() / "urbanvue-cv/img/logo_urbanvue_final.png"
 FONTS = Path.home() / ".fonts/extras/ttf"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 DATE = "december 2026"
 
 PRIMARY = HexColor("#009688")
@@ -673,6 +673,12 @@ def content() -> list:
                     "Melding",
                     "Opzoeken in PDOK lukte niet of is afgebroken.",
                 ],
+                [
+                    "Gemeente niet in PDOK",
+                    "Melding",
+                    "AAM is geen gemeente in PDOK; de melding zegt of de plugin in de "
+                    "plaats (AAN) heeft gezocht.",
+                ],
             ],
             [5.0, 2.6, 9.4],
         ),
@@ -711,7 +717,11 @@ def content() -> list:
         p(
             "Dan heeft de RibX geen bruikbare coördinaten voor die leiding en is hij ook "
             "niet in PDOK gevonden. De controle meldt dat als **Leiding zonder ligging**. "
-            "Aansluitleidingen tekent de plugin niet; die tellen mee bij **Niet getoond**."
+            "Aansluitleidingen tekent de plugin niet; die tellen mee bij **Niet getoond**. "
+            "Een putnaam kan in meer gemeenten voorkomen; in PDOK zoekt de plugin in de "
+            "gemeente uit de RibX (AAM). Staat daar de opdrachtgever in, dan zoekt hij "
+            "in de plaats (AAN), als die wel in PDOK staat, en meldt hij **Gemeente "
+            "niet in PDOK**."
         ),
         h2("Hoe start de film bij de waarneming?"),
         p(

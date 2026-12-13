@@ -80,7 +80,7 @@ def test_needs_pdok_and_error_becomes_note(tmp_path):
     def broken(url: str) -> dict:
         raise PdokError("time-out")
 
-    new_lines, sources, note = apply_pdok(rf, lines, broken)
+    new_lines, sources, note, _ = apply_pdok(rf, lines, broken)
     assert new_lines == lines
     assert sources == {}
     assert note == "PDOK niet bereikbaar: time-out"
@@ -99,7 +99,7 @@ def test_apply_pdok_marks_source(tmp_path):
             return {"features": []}
         return {"features": [{"geometry": {"type": "Point", "coordinates": xy}}]}
 
-    new_lines, sources, note = apply_pdok(rf, lines, fetch)
+    new_lines, sources, note, _ = apply_pdok(rf, lines, fetch)
     assert new_lines[1] == [(100000.0, 450000.0), (100030.0, 450040.0)]
     assert sources == {1: "pdok"}
     assert note is None
@@ -296,7 +296,7 @@ def test_apply_pdok_keeps_partial(tmp_path):
         xy = [100000.0, 450000.0] if "naam=P1" in url else [100030.0, 450040.0]
         return {"features": [{"geometry": {"type": "Point", "coordinates": xy}}]}
 
-    new_lines, sources, note = apply_pdok(rf, lines, fetch)
+    new_lines, sources, note, _ = apply_pdok(rf, lines, fetch)
     assert new_lines[1] == [(100000.0, 450000.0), (100030.0, 450040.0)]
     assert new_lines[2] is None
     assert sources == {1: "pdok"}
@@ -330,7 +330,7 @@ def test_apply_pdok_cancelled_note(tmp_path):
     def cancelled(url: str) -> dict:
         raise PdokCancelled("afgebroken")
 
-    _, _, note = apply_pdok(rf, lines, cancelled)
+    _, _, note, _ = apply_pdok(rf, lines, cancelled)
     assert note == "PDOK-opzoeking afgebroken door de gebruiker"
 
 
@@ -369,3 +369,39 @@ def test_foreign_gpkg_asks_before_overwrite(qgis_app, tmp_path):
     loader.open(path)
     _wait(lambda: loaded)
     assert asked == []
+
+
+def test_loader_reports_municipality_not_in_pdok(qgis_app, tmp_path):
+    from ribx_viewer.gui.loader import RibxLoader
+
+    fields = {"AAA": "L1", "AAB": "P1", "AAD": "P1", "AAF": "P2"}
+    fields |= {"AAM": "Aannemer Voorbeeld bv", "AAN": "Zwolle"}
+    loader = RibxLoader()
+    loader.ask_pdok = lambda n: True
+
+    def fetch(url: str) -> dict:
+        if "beheerput" not in url:
+            return {"features": []}
+        xy = [100000.0, 450000.0] if "naam=P1" in url else [100030.0, 450040.0]
+        dataset = "https://apps.gwsw.nl/item_config?dataset=Zwolle"
+        point = {"type": "Point", "coordinates": xy}
+        return {"features": [{"geometry": point, "properties": {"dataset": dataset}}]}
+
+    loader.fetch = fetch
+    loaded = []
+    loader.loaded.connect(loaded.append)
+    loader.open(_ribx(tmp_path, zb_a(fields=fields, coords={})))
+    _wait(lambda: loaded)
+    assert loaded[0].line_sources == {1: "pdok"}
+    notes = [
+        (f.severity, f.message)
+        for f in loaded[0].findings
+        if f.check == "Gemeente niet in PDOK"
+    ]
+    assert notes == [
+        (
+            "melding",
+            "AAM 'Aannemer Voorbeeld bv' komt in PDOK niet voor als gemeente; "
+            "gezocht in Zwolle (AAN)",
+        )
+    ]

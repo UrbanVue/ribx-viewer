@@ -5,7 +5,7 @@ description=Puts a RibX sewer inspection file on the map and shows what is missi
 description[nl]=Zet een RibX-bestand van een rioolinspectie op de kaart en laat zien wat er aan de levering ontbreekt.
 about=Open a RibX file (1.3 or 1.5.1), the Dutch exchange format for sewer inspections: pipes, manholes and observations appear on the map at once. Click an observation to see its code with a short description from the GWSW, its photo and video; with VLC the video starts at the observation. The check panel lists what is missing or wrong, such as photos and videos that were not delivered, pipes without a location, short inspections and unknown codes; double-click a row to zoom to the pipe. Free and no account needed. Your files stay on your own computer; only manhole names go to PDOK, and only if you say yes. The interface and the manual (in the plugin menu) are in Dutch. Made by UrbanVue, the makers of RIO: AI finds the defects in the inspection video and codes them, and you review every observation. AI sees, you decide. This plugin is not a product of Stichting RIONED.
 about[nl]=Open een RibX (1.3 of 1.5.1) met RibX openen: leidingen, putten en waarnemingen staan meteen op de kaart. Zet Waarneming bekijken aan en klik op een punt voor de code met een korte omschrijving uit het GWSW, de foto en de film; met VLC start de film bij de waarneming. Het paneel Controle somt op wat ontbreekt of niet klopt, zoals foto's en films die niet zijn meegeleverd, leidingen zonder ligging, te korte inspecties en onbekende codes; dubbelklik op een regel en de kaart gaat naar die leiding. Gratis en zonder account. Je bestanden blijven op je eigen computer; alleen putnamen gaan naar PDOK, en alleen als je daar ja op zegt. De handleiding staat in het menu van de plugin. Gemaakt door UrbanVue, de makers van RIO: AI vindt de defecten in de inspectiefilm en codeert ze, en jij beoordeelt elke waarneming. AI kijkt, jij beslist. Deze plugin is geen product van Stichting RIONED.
-version=0.2.0
+version=0.2.1
 author=UrbanVue
 email=info@urbanvue.nl
 homepage=https://github.com/UrbanVue/ribx-viewer
@@ -17,6 +17,9 @@ category=Vector
 tags=ribx,riool,rioolinspectie,riolering,gwsw,nen-en 13508-2,sewer,inspection,urbanvue
 icon=icon.png
 changelog=
+    0.2.1
+    - Staat in AAM niet de gemeente maar bijvoorbeeld de opdrachtgever, dan zoekt de plugin de putten in PDOK in de plaats (AAN); melding Gemeente niet in PDOK.
+    - Handleiding bijgewerkt.
     0.2.0
     - Bij een code staat een korte omschrijving uit het GWSW 1.7.0 van Stichting RIONED.
     - Film openen start VLC op de tellerstand van de waarneming, als VLC er is.

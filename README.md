@@ -1,7 +1,7 @@
 # <img src="ribx_viewer/icon.png" alt="" width="40" align="absmiddle"> RibX Viewer & Controle
 
 ![QGIS 3.34+ | 4](https://img.shields.io/badge/QGIS-3.34%2B%20%7C%204-589632?logo=qgis&logoColor=white)
-![versie 0.2.0](https://img.shields.io/badge/versie-0.2.0-009688)
+![versie 0.2.1](https://img.shields.io/badge/versie-0.2.1-009688)
 ![RibX 1.3 | 1.5.1](https://img.shields.io/badge/RibX-1.3%20%7C%201.5.1-1E293B)
 ![getest op Windows | Linux](https://img.shields.io/badge/getest%20op-Windows%20%7C%20Linux-2E7D32)
 [![licentie MIT](https://img.shields.io/badge/licentie-MIT-FFBA08)](LICENSE)

@@ -104,9 +104,10 @@ def test_locate_two_manholes():
         bob1=-1.64,
         bob2=-1.69,
     )
-    lines = locate([insp], fetch)
+    lines, notes = locate([insp], fetch)
     assert lines == {1: [(203026.55, 503017.65), (203000.0, 503000.0)]}
     assert line_length(lines[1]) == pytest.approx(31.88, abs=0.01)
+    assert notes == []
 
 
 def test_locate_pdok_error():
@@ -183,3 +184,51 @@ def test_locate_keeps_partial_on_error():
     with pytest.raises(PdokError) as caught:
         locate([first, second], failing)
     assert caught.value.partial == {1: [(1000.0, 400000.0), (1030.0, 400040.0)]}
+
+
+def _same_names(*cities):
+    """Putten G1 en G2, 50 m uit elkaar, in elk van de gegeven datasets."""
+    answers = {}
+    for name, dx, dy in (("G1", 0.0, 0.0), ("G2", 30.0, 40.0)):
+        answers[f"naam={name}"] = [
+            _manhole(name, xy[0] + dx, xy[1] + dy, None, city)
+            for city, xy in (("Zwolle", ZWOLLE), ("Amersfoort", AMERSFOORT))
+            if city in cities
+        ]
+    return FakeFetch(answers)
+
+
+def test_locate_uses_aan_when_aam_is_not_a_municipality_in_pdok():
+    # AAM is hier de opdrachtgever, AAN de plaats; zonder gemeente zijn er twee paren
+    insp = Inspection(
+        number=1,
+        node1="G1",
+        node2="G2",
+        authority="Aannemer Voorbeeld bv",
+        expected_length=50.0,
+        header={"AAM": "Aannemer Voorbeeld bv", "AAN": "Zwolle"},
+    )
+    lines, notes = locate([insp], _same_names("Zwolle", "Amersfoort"))
+    assert lines == {1: [ZWOLLE, (ZWOLLE[0] + 30.0, ZWOLLE[1] + 40.0)]}
+    assert notes == [
+        "AAM 'Aannemer Voorbeeld bv' komt in PDOK niet voor als gemeente; "
+        "gezocht in Zwolle (AAN)"
+    ]
+
+
+def test_locate_never_picks_another_city_for_an_unknown_municipality():
+    # Zwolle staat niet in PDOK; het enige passende paar ligt in Amersfoort
+    insp = Inspection(
+        number=1,
+        node1="G1",
+        node2="G2",
+        authority="Gemeente Zwolle",
+        expected_length=50.0,
+        header={"AAM": "Gemeente Zwolle", "AAN": "Wijk Noord"},
+    )
+    lines, notes = locate([insp], _same_names("Amersfoort"))
+    assert lines == {}
+    assert notes == [
+        "AAM 'Gemeente Zwolle' komt in PDOK niet voor als gemeente; "
+        "geen putten gekozen"
+    ]
