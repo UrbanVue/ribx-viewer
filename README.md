@@ -40,6 +40,8 @@ VLC is niet nodig, maar dan opent de film in de standaardspeler en begint hij aa
 
 De handleiding gaat mee met de plugin: **Plug-ins > RibX Viewer & Controle > Handleiding**, of
 `ribx_viewer/handleiding.pdf`. De bron staat in `docs/handleiding/`; alle voorbeelden daarin zijn verzonnen.
+Online staan de stappen met schermafdrukken in de blog
+[RibX in QGIS: openen, bekijken en controleren](https://urbanvue.nl/ribx-in-qgis/).
 
 ## Je bestanden
 
