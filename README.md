@@ -5,6 +5,7 @@
 ![RibX 1.3 | 1.5.1](https://img.shields.io/badge/RibX-1.3%20%7C%201.5.1-1E293B)
 ![getest op Windows | Linux](https://img.shields.io/badge/getest%20op-Windows%20%7C%20Linux-2E7D32)
 [![licentie MIT](https://img.shields.io/badge/licentie-MIT-FFBA08)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25302231.svg)](https://doi.org/10.5281/zenodo.25302231)
 
 QGIS plugin that puts a RibX sewer inspection file (1.3 and 1.5.1, the Dutch exchange format) on the map
 and shows what is missing from the delivery. The interface and the manual are in Dutch.
