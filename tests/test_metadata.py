@@ -40,7 +40,7 @@ def test_metadata_complete():
     assert meta["qgisMaximumVersion"] == "4.99"
     assert meta["author"] == "UrbanVue"
     assert meta["email"] == "info@urbanvue.nl"
-    assert meta["homepage"] == "https://github.com/UrbanVue/ribx-viewer"
+    assert meta["homepage"] == "https://urbanvue.nl/ribx-in-qgis/"
     assert meta["repository"] == "https://github.com/UrbanVue/ribx-viewer"
     assert meta["tracker"] == "https://github.com/UrbanVue/ribx-viewer/issues"
     assert not meta.getboolean("experimental")
