@@ -76,6 +76,13 @@ docker run --rm --user $(id -u):$(id -g) -v $PWD:/src:ro -w /src -e QT_QPA_PLATF
 
 Een fout of een wens: maak een issue aan op GitHub of mail naar info@urbanvue.nl.
 
+## Zie ook
+
+- [BEFDSS Viewer & Controle](https://github.com/UrbanVue/befdss-viewer): dezelfde plugin voor BEFDSS, het
+  Belgische uitwisselformaat.
+- [RIO](https://urbanvue.nl/rio/): AI-rioolinspectie van UrbanVue, van inspectiefilm tot rapport op één
+  scherm (in ontwikkeling).
+
 ## Licentie
 
 MIT, zie `LICENSE`.
